@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7ff">
+  <title>Number Guessing Game | Project 02</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">✦</span><span>Project<span class="brand-light">02</span></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="{{ url_for('index') }}"><span class="nav-icon">▦</span> Overview</a>
+        <a class="nav-link" href="{{ url_for('index') }}#game"><span class="nav-icon">◉</span> Number game</a>
+        <a class="nav-link" href="{{ url_for('word_counter') }}"><span class="nav-icon">≡</span> Word counter</a>
+      </nav>
+      <div class="sidebar-bottom"><div class="mini-avatar">✦</div><div><strong>Python project</strong><span>Internship series</span></div></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> Overview</div><div class="topbar-right"><span class="status-dot"></span> All systems ready <span class="top-avatar">P</span></div></header>
+      <section class="welcome-row">
+        <div><div class="eyebrow"><span class="sparkle">✧</span> YOUR PROJECT DASHBOARD</div><h1>Welcome to your <span>playground.</span></h1><p class="welcome-copy">A little logic, a little language. Choose a tool and see what you can create.</p></div>
+        <div class="welcome-art" aria-hidden="true"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-star">✦</span><span class="art-spark">✧</span><span class="art-dot"></span></div>
+      </section>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="flash-stack" aria-live="polite">{% for category, message in messages %}<div class="flash flash-{{ category }}"><span>{% if category == 'success' %}✓{% elif category == 'error' %}⚠{% else %}✦{% endif %}</span>{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+
+      <section class="section-heading"><div><div class="eyebrow">PICK UP WHERE YOU LEFT OFF</div><h2>Your toolkit</h2></div><span class="section-note"><span class="tiny-live"></span> 2 tools available</span></section>
+      <section class="tool-grid" aria-label="Project tools">
+        <article class="tool-card game-card" id="game">
+          <div class="card-top"><div class="tool-icon game-icon">⌁</div><span class="tag tag-purple">CHALLENGE</span></div>
+          <h3>Number guessing</h3><p class="card-description">Can you find the hidden number? Follow the clues and see how high you can score.</p>
+          <div class="game-stats"><div><span class="stat-label">RANGE</span><strong>1 — 100</strong></div><div><span class="stat-label">ATTEMPTS LEFT</span><strong>{{ max_attempts - attempts if not game_over else 0 }} <small>/ {{ max_attempts }}</small></strong></div><div><span class="stat-label">BEST SCORE</span><strong>{% if game_result and game_result.won %}{{ game_result.score }}{% else %}—{% endif %} <small>pts</small></strong></div></div>
+          {% if not game_over %}
+          <form class="guess-form" action="{{ url_for('guess') }}" method="post"><label for="guess">Make a guess</label><div class="guess-input-row"><input id="guess" name="guess" type="number" inputmode="numeric" min="1" max="100" placeholder="e.g. 42" required autocomplete="off"><button class="button button-primary" type="submit">Guess <span>→</span></button></div><span class="input-hint">A whole number between 1 and 100</span></form>
+          {% if last_guess is not none %}<div class="last-guess"><span class="guess-marker">↳</span> Last guess: <strong>{{ last_guess }}</strong><span class="guess-count">{{ attempts }} of {{ max_attempts }}</span></div>{% endif %}
+          {% else %}<div class="game-finished">{% if game_result and game_result.won %}<span class="result-icon">✦</span><div><strong>Brilliant guess!</strong><span>You found {{ game_result.number }} and scored {{ game_result.score }} points.</span></div>{% else %}<span class="result-icon muted">↗</span><div><strong>Round complete</strong><span>The hidden number was {{ game_result.number if game_result else '—' }}. Give it another go!</span></div>{% endif %}</div><form action="{{ url_for('new_game') }}" method="post"><button class="button button-primary full-button" type="submit">Start a new game <span>↻</span></button></form>{% endif %}
+          <div class="attempt-track" aria-label="{{ attempts }} of {{ max_attempts }} attempts used">{% for n in range(max_attempts) %}<span class="attempt-pip {% if n < attempts %}pip-used{% endif %}"></span>{% endfor %}</div>
+        </article>
+        <article class="tool-card word-card">
+          <div class="card-top"><div class="tool-icon word-icon">Aa</div><span class="tag tag-blue">TEXT TOOL</span></div>
+          <h3>Word counter</h3><p class="card-description">Turn a text file into a clear snapshot of its words, vocabulary, and most-used terms.</p>
+          <div class="word-preview"><div class="preview-row"><span class="preview-symbol">≡</span><span>Word frequency</span><span class="preview-bars"><i></i><i></i><i></i><i></i></span></div><div class="preview-row"><span class="preview-symbol">◌</span><span>Unique words</span><span class="preview-value">A–Z</span></div><div class="preview-row"><span class="preview-symbol">#</span><span>Total words</span><span class="preview-value">01</span></div></div>
+          <a class="button button-secondary full-button" href="{{ url_for('word_counter') }}">Open word counter <span>→</span></a>
+        </article>
+      </section>
+
+      <section class="bottom-strip"><div class="tip-icon">✦</div><div><strong>A tiny tip</strong><span>For the highest score, solve the number in as few guesses as you can.</span></div><span class="tip-decoration">01 / 02</span></section>
+      <footer class="footer"><span>MADE FOR LEARNING <span class="footer-spark">✦</span></span><span>Python · Flask · A curious mind</span></footer>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
